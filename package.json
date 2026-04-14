@@ -12,9 +12,14 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.2.2",
     "astro": "^6.1.6",
     "daisyui": "^5.5.19",
-    "tailwindcss": "^4.2.2"
+    "eslint": "^10.2.0",
+    "eslint-plugin-astro": "^1.7.0",
+    "tailwindcss": "^4.2.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.58.2"
   }
 }
