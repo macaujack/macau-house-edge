@@ -1,0 +1,251 @@
+---
+import ResultTable from "../components/ResultTable.astro";
+import Layout from "../layouts/Layout.astro";
+import {
+  BACCARAT_RESULTS,
+  MIN_DECKS,
+  MAX_DECKS,
+  type BaccaratResultItem,
+} from "../scripts/baccarat";
+import type { ResultTableItem } from "../scripts/common";
+
+const DEFAULT_DECKS = 8;
+
+if (DEFAULT_DECKS < MIN_DECKS || DEFAULT_DECKS > MAX_DECKS) {
+  throw new Error(
+    `DEFAULT_DECKS must be between ${MIN_DECKS} and ${MAX_DECKS}`,
+  );
+}
+
+const deckOptions = Array.from(
+  { length: MAX_DECKS - MIN_DECKS + 1 },
+  (_, i) => MIN_DECKS + i,
+);
+
+const resultToTableItems = (result: BaccaratResultItem): ResultTableItem[] => [
+  {
+    name: "闲",
+    cases: [
+      {
+        name: "闲赢",
+        case: result.player.player,
+      },
+      {
+        name: "和",
+        case: result.player.tie,
+      },
+    ],
+  },
+  {
+    name: "庄（免佣）",
+    cases: [
+      {
+        name: "庄非6点赢",
+        case: result.banker_no_comm.others,
+      },
+      {
+        name: "庄6点赢",
+        case: result.banker_no_comm.six,
+      },
+      {
+        name: "和",
+        case: result.banker_no_comm.tie,
+      },
+    ],
+  },
+  {
+    name: "庄（传统）",
+    cases: [
+      {
+        name: "庄赢",
+        case: result.banker_trad.banker,
+      },
+      {
+        name: "和",
+        case: result.banker_trad.tie,
+      },
+    ],
+  },
+  {
+    name: "和",
+    cases: [
+      {
+        name: "",
+        case: result.tie,
+      },
+    ],
+  },
+  {
+    name: "庄对子",
+    cases: [
+      {
+        name: "",
+        case: result.pair,
+      },
+    ],
+  },
+  {
+    name: "闲对子",
+    cases: [
+      {
+        name: "",
+        case: result.pair,
+      },
+    ],
+  },
+  {
+    name: "庄小幸运六",
+    cases: [
+      {
+        name: "",
+        case: result.luckySix2,
+      },
+    ],
+  },
+  {
+    name: "庄大幸运六",
+    cases: [
+      {
+        name: "",
+        case: result.luckySix3,
+      },
+    ],
+  },
+  {
+    name: "庄幸运六",
+    cases: [
+      {
+        name: "小幸运六",
+        case: result.luckySix.two,
+      },
+      {
+        name: "大幸运六",
+        case: result.luckySix.three,
+      },
+    ],
+  },
+  {
+    name: "闲小幸运七",
+    cases: [
+      {
+        name: "",
+        case: result.luckySeven2,
+      },
+    ],
+  },
+  {
+    name: "闲大幸运七",
+    cases: [
+      {
+        name: "",
+        case: result.luckySeven3,
+      },
+    ],
+  },
+  {
+    name: "闲幸运七",
+    cases: [
+      {
+        name: "小幸运七",
+        case: result.luckySeven.two,
+      },
+      {
+        name: "大幸运七",
+        case: result.luckySeven.three,
+      },
+    ],
+  },
+  {
+    name: "超级幸运七",
+    cases: [
+      {
+        name: "4张牌",
+        case: result.superLuckySeven.four,
+      },
+      {
+        name: "5张牌",
+        case: result.superLuckySeven.five,
+      },
+      {
+        name: "6张牌",
+        case: result.superLuckySeven.six,
+      },
+    ],
+  },
+];
+
+const tableItemsForDecks: Record<number, ResultTableItem[]> = {};
+for (const [decks, result] of Object.entries(BACCARAT_RESULTS)) {
+  tableItemsForDecks[Number(decks)] = resultToTableItems(result);
+}
+---
+
+<Layout title="百家乐">
+  <div>
+    结论：最佳策略是不玩。如果一定要玩，免佣百家乐就买闲赢，传统百家乐就买庄赢。
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="w-full max-w-xs mt-4">
+    <div class="w-full">几副牌？</div>
+    <input
+      id="decks-selector"
+      type="range"
+      min={MIN_DECKS}
+      max={MAX_DECKS}
+      value={DEFAULT_DECKS}
+      class="range mt-2"
+      step="1"
+    />
+    <div class="flex justify-between px-2.5 mt-2 text-xs">
+      {deckOptions.map((decks) => <span class="w-2">{decks}</span>)}
+    </div>
+  </div>
+
+  {
+    deckOptions.map((decks) => {
+      return (
+        <ResultTable
+          id={`result-table-${decks}`}
+          class={decks === DEFAULT_DECKS ? "" : "hidden"}
+          items={tableItemsForDecks[decks]}
+        />
+      );
+    })
+  }
+
+  <div class="w-full mt-8">
+    注1：计算结果反映的是开局的情况。在澳门，百家乐是不需要每轮游戏后都把牌放回洗牌机的，所以随着游戏进行，抽到每个点数的牌的概率都在动态改变，也就是每局游戏不是独立的。但是经过大量模拟，没有任何情况下会出现期望为正的投注，因此不需要算牌，反正都是亏。
+  </div>
+  <div class="w-full mt-4">
+    注2：游戏的核心赌注（即庄赢、闲赢）的合计胜率和合计赔率是考虑平局的情况的，因此合计胜率大于
+    50%，而合计赔率小于 1，这样子算出来的期望亏损才是准确的。
+  </div>
+</Layout>
+
+<script>
+  const tableElementsList = document.getElementsByClassName("result-table");
+  const tableElements: Record<string, HTMLDivElement> = {};
+
+  for (const generalTableElement of tableElementsList) {
+    const tableElement = generalTableElement as HTMLDivElement;
+    tableElements[tableElement.id] = tableElement;
+  }
+
+  const decksSelector = document.getElementById(
+    "decks-selector",
+  ) as HTMLInputElement;
+  decksSelector.addEventListener("change", (event) => {
+    const target = event.target as HTMLInputElement;
+    const newActiveId = `result-table-${target.value}`;
+
+    for (const [id, tableElement] of Object.entries(tableElements)) {
+      if (id === newActiveId) {
+        tableElement.classList.remove("hidden");
+      } else {
+        tableElement.classList.add("hidden");
+      }
+    }
+  });
+</script>

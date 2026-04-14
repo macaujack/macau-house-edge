@@ -1,0 +1,63 @@
+---
+import type { ResultTableItem } from "../scripts/common";
+
+interface Props {
+  class?: string;
+  id?: string;
+  items: ResultTableItem[];
+}
+
+const { id, items, class: className } = Astro.props as Props;
+---
+
+<div id={id} class:list={["result-table overflow-x-auto", className]}>
+  <table class="table table-xs md:table-md">
+    <thead>
+      <tr>
+        <th>赌注</th>
+        <th>结果</th>
+        <th>赔率</th>
+        <th>胜率</th>
+        <th>期望频率</th>
+        <th><div class="w-12 whitespace-normal">百元期望亏损</div></th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        items.flatMap((item, itemIndex) => {
+          let summaryCase = item.cases[0].case;
+          for (let i = 1; i < item.cases.length; i++) {
+            summaryCase = summaryCase.comp(item.cases[i].case);
+          }
+          const cases = [...item.cases];
+          if (item.cases.length > 1) {
+            cases.push({
+              name: "合计",
+              case: summaryCase,
+            });
+          }
+          const bgClass = itemIndex % 2 === 0 ? "bg-base-200" : "bg-base-100";
+          return cases.map((cas, caseIndex) => {
+            const rowspan =
+              cases.length > 1 && caseIndex === 0 ? cases.length : null;
+            const cellPresent = cases.length === 1 || caseIndex === 0;
+            return (
+              <tr class={bgClass}>
+                {cellPresent && <td rowspan={rowspan}>{item.name}</td>}
+                <td>{cas.name}</td>
+                <td>{cas.case.payoutStr}</td>
+                <td>{cas.case.winRateStr}</td>
+                <td>{`每${cas.case.exWinFrequencyStr}局`}</td>
+                {cellPresent && (
+                  <td rowspan={rowspan}>
+                    {summaryCase.exPnlPerHundredStr + "$"}
+                  </td>
+                )}
+              </tr>
+            );
+          });
+        })
+      }
+    </tbody>
+  </table>
+</div>
