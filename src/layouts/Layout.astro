@@ -1,5 +1,6 @@
 ---
 import "../assets/app.css";
+import Toc from "../components/Toc.astro";
 
 interface Props {
   class?: string;
@@ -19,6 +20,7 @@ const { class: className } = Astro.props as Props;
     <title>澳门胜率</title>
   </head>
   <body class:list={["m-0 w-full md:max-w-150 h-full", className]}>
+    <Toc />
     <slot />
   </body>
 </html>

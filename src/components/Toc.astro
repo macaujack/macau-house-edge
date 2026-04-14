@@ -1,0 +1,30 @@
+---
+interface Link {
+  text: string;
+  href: string;
+}
+
+const links: Link[] = [
+  { text: "百家乐", href: "" },
+  { text: "百家乐", href: "" },
+  { text: "百家乐", href: "" },
+  { text: "百家乐", href: "" },
+  { text: "百家乐", href: "" },
+  { text: "百家乐", href: "" },
+  { text: "百家乐", href: "" },
+  { text: "百家乐", href: "" },
+  { text: "百家乐", href: "" },
+];
+---
+
+<div class="grid grid-cols-3 gap-y-1 bg-base-200 py-2">
+  {
+    links.map((link) => (
+      <div class="flex justify-center">
+        <a class="link" href={link.href}>
+          {link.text}
+        </a>
+      </div>
+    ))
+  }
+</div>
