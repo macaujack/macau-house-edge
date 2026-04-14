@@ -1,11 +1,20 @@
 ---
-import Welcome from "../components/Welcome.astro";
 import Layout from "../layouts/Layout.astro";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const introParagraphClass = "m-2";
 ---
 
-<Layout>
-  <Welcome />
+<Layout class="flex flex-col p-4 flex flex-col align-center">
+  <div class="mt-10 mb-4 text-3xl text-center">不赌为赢，长赌必输</div>
+  <div class={introParagraphClass}>
+    本站列举了澳门常见的博彩项目的赔率、胜率、期望亏损、返水率、庄家优势信息。
+  </div>
+  <div class={introParagraphClass}>
+    从数学期望的角度，<strong
+      >澳门的任何博彩游戏的任何投注方式的期望都为负值</strong
+    >，所以【不赌为赢，长赌必输】是有数学依据的。凡是宣称某公式或策略能长期一直赢，都是错误的、不科学的。
+  </div>
+  <div class={introParagraphClass}>
+    但如果实在想感受一下博彩的乐趣，本站可以帮助你做好心理预期，让你知道你为了买到这一次投注的快乐，实际上付出了多少钱。
+  </div>
 </Layout>
