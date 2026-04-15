@@ -1,0 +1,46 @@
+---
+import Layout from "../layouts/Layout.astro";
+import type { ResultTableItem } from "../scripts/common";
+import ResultTable from "../components/ResultTable.astro";
+import {
+  AVAILABLE_ROULETTE_NUMBERS,
+  ROULETTE_RESULT,
+} from "../scripts/roulette";
+
+const NAMES: Record<number, string> = {
+  1: "单个号码",
+  2: "相邻两格边缘线",
+  3: "一行三格的外边缘线",
+  4: "田字格中心",
+  6: "两行的外边缘线T字交叉点",
+  9: "",
+  12: "上、中、下12门（即4行x3列的矩阵），或一列直线12门",
+  18: "小、大、单、双、红、黑",
+};
+
+const resultTableItems: ResultTableItem[] = AVAILABLE_ROULETTE_NUMBERS.map(
+  (num): ResultTableItem => ({
+    name: `${num}个号码` + (NAMES[num] === "" ? "" : `（${NAMES[num]}）`),
+    cases: [
+      {
+        name: "",
+        case: ROULETTE_RESULT[num],
+      },
+    ],
+  }),
+);
+---
+
+<Layout title="骰宝">
+  <div class="w-full">
+    结论：最佳策略是不玩。如果一定要玩，每种投注的期望亏损是相同的，因此看个人风格，越喜欢以小搏大，就可以投赔率越高的注。
+  </div>
+
+  <div class="divider"></div>
+
+  <ResultTable items={resultTableItems} />
+
+  <div class="w-full mt-8">
+    注：表格反映的是只有一个 0 号的轮盘游戏。澳门所有的轮盘都是只有一个 0 号。
+  </div>
+</Layout>
