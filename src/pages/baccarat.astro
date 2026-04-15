@@ -41,15 +41,15 @@ const resultToTableItems = (result: BaccaratResultItem): ResultTableItem[] => [
     cases: [
       {
         name: "庄非6点赢",
-        case: result.banker_no_comm.others,
+        case: result.bankerNoComm.others,
       },
       {
         name: "庄6点赢",
-        case: result.banker_no_comm.six,
+        case: result.bankerNoComm.six,
       },
       {
         name: "和",
-        case: result.banker_no_comm.tie,
+        case: result.bankerNoComm.tie,
       },
     ],
   },
@@ -58,11 +58,11 @@ const resultToTableItems = (result: BaccaratResultItem): ResultTableItem[] => [
     cases: [
       {
         name: "庄赢",
-        case: result.banker_trad.banker,
+        case: result.bankerTrad.banker,
       },
       {
         name: "和",
-        case: result.banker_trad.tie,
+        case: result.bankerTrad.tie,
       },
     ],
   },

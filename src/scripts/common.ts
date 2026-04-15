@@ -1,5 +1,11 @@
 import Fraction from "fraction.js";
 
+export type FixedArray<
+  T,
+  N extends number,
+  R extends unknown[] = [],
+> = R["length"] extends N ? R : FixedArray<T, N, [T, ...R]>;
+
 const PRECISION = new Fraction(1, 100);
 
 export class Case {

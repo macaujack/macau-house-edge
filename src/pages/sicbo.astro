@@ -1,0 +1,133 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { SICBO_RESULT } from "../scripts/sicbo";
+import type { ResultTableItem } from "../scripts/common";
+import ResultTable from "../components/ResultTable.astro";
+
+const resultTableItems: ResultTableItem[] = [
+  ...["大", "小", "单", "双"].map(
+    (itemName): ResultTableItem => ({
+      name: itemName,
+      cases: [
+        {
+          name: "",
+          case: SICBO_RESULT.mainBet,
+        },
+      ],
+    }),
+  ),
+  {
+    name: "选定围骰",
+    cases: [
+      {
+        name: "",
+        case: SICBO_RESULT.specifiedTriple,
+      },
+    ],
+  },
+  {
+    name: "任意围骰",
+    cases: [
+      {
+        name: "",
+        case: SICBO_RESULT.anyTriple,
+      },
+    ],
+  },
+  ...Array.from(
+    { length: 7 },
+    (_, i): ResultTableItem => ({
+      name: `总点数${i + 4}, ${17 - i}`,
+      cases: [
+        {
+          name: "",
+          case: SICBO_RESULT.sum[i],
+        },
+      ],
+    }),
+  ),
+  {
+    name: "单点",
+    cases: [
+      {
+        name: "中一个",
+        case: SICBO_RESULT.single[0],
+      },
+      {
+        name: "中两个",
+        case: SICBO_RESULT.single[1],
+      },
+      {
+        name: "中三个",
+        case: SICBO_RESULT.single[2],
+      },
+    ],
+  },
+  {
+    name: "选定一对 (AAX)",
+    cases: [
+      {
+        name: "",
+        case: SICBO_RESULT.specifiedDouble,
+      },
+    ],
+  },
+  {
+    name: "选定两单牌 (ABX)",
+    cases: [
+      {
+        name: "",
+        case: SICBO_RESULT.specifiedAb,
+      },
+    ],
+  },
+  {
+    name: "选定一对带单牌 (AAB)",
+    cases: [
+      {
+        name: "",
+        case: SICBO_RESULT.specifiedAab,
+      },
+    ],
+  },
+  {
+    name: "选定三单牌 (ABC)",
+    cases: [
+      {
+        name: "",
+        case: SICBO_RESULT.specifiedAbc,
+      },
+    ],
+  },
+  {
+    name: "选定四单牌 ABCD, 其中任意三个为结果 (ABC 或 ABD 或 ACD 或 BCD)",
+    cases: [
+      {
+        name: "",
+        case: SICBO_RESULT.threeOfSpecifiedAbcd,
+      },
+    ],
+  },
+];
+---
+
+<Layout title="骰宝">
+  <div class="w-full">
+    结论：最佳策略是不玩。如果一定要玩，只买大、小、单、双。
+  </div>
+  <div class="w-full mt-4">
+    小提示：骰宝出围的概率是 1/36, 而轮盘出 0 的概率为 1/37,
+    明显比骰宝小，因此非要玩规则简单的一赔一运气游戏的话，不如去玩轮盘。
+  </div>
+
+  <div class="divider"></div>
+
+  <ResultTable items={resultTableItems} />
+
+  <div class="w-full mt-8">
+    注：很多投注方式需要玩家选择一个、两个、三个或四个点数，然后与开奖结果比较。字母
+    A, B, C, D
+    用来表示玩家选定的点数，字母相同则为同一点数，字母不同则为不同点数。字母 X
+    用来表示非玩家选定的点数，判断是否中奖时无需考虑 X.
+  </div>
+</Layout>

@@ -2,8 +2,8 @@ import { Case } from "./common";
 
 export interface BaccaratResultItem {
   player: BaccaratPlayer;
-  banker_trad: BaccaratBankerTrad;
-  banker_no_comm: BaccaratBankerNoComm;
+  bankerTrad: BaccaratBankerTrad;
+  bankerNoComm: BaccaratBankerNoComm;
   tie: Case;
   pair: Case;
   luckySix2: Case;
@@ -178,11 +178,11 @@ const calcBaccaratResultItem = (decks: number): BaccaratResultItem => {
       player: Case.fromPayout(1),
       tie: Case.fromPayout(0),
     },
-    banker_trad: {
+    bankerTrad: {
       banker: Case.fromFullPayout(20, 19),
       tie: Case.fromPayout(0),
     },
-    banker_no_comm: {
+    bankerNoComm: {
       six: Case.fromFullPayout(2, 1),
       others: Case.fromPayout(1),
       tie: Case.fromPayout(0),
@@ -286,17 +286,17 @@ const calcBaccaratResultItem = (decks: number): BaccaratResultItem => {
 
   result.player.player.setWinRate(playerWinOutcomes, totalOutcomes);
   result.player.tie.setWinRate(tieOutcomes, totalOutcomes);
-  result.banker_trad.banker.setWinRate(bankerWinOutcomes, totalOutcomes);
-  result.banker_trad.tie.setWinRate(tieOutcomes, totalOutcomes);
-  result.banker_no_comm.six.setWinRate(
+  result.bankerTrad.banker.setWinRate(bankerWinOutcomes, totalOutcomes);
+  result.bankerTrad.tie.setWinRate(tieOutcomes, totalOutcomes);
+  result.bankerNoComm.six.setWinRate(
     luckySix2Outcomes + luckySix3Outcomes,
     totalOutcomes,
   );
-  result.banker_no_comm.others.setWinRate(
+  result.bankerNoComm.others.setWinRate(
     bankerWinOutcomes - luckySix2Outcomes - luckySix3Outcomes,
     totalOutcomes,
   );
-  result.banker_no_comm.tie.setWinRate(tieOutcomes, totalOutcomes);
+  result.bankerNoComm.tie.setWinRate(tieOutcomes, totalOutcomes);
   result.tie.setWinRate(tieOutcomes, totalOutcomes);
 
   result.luckySix2.setWinRate(luckySix2Outcomes, totalOutcomes);

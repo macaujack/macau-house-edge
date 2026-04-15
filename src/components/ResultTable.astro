@@ -43,7 +43,11 @@ const { id, items, class: className } = Astro.props as Props;
             const cellPresent = cases.length === 1 || caseIndex === 0;
             return (
               <tr class={bgClass}>
-                {cellPresent && <td rowspan={rowspan}>{item.name}</td>}
+                {cellPresent && (
+                  <td rowspan={rowspan}>
+                    <div class="w-16 whitespace-normal">{item.name}</div>
+                  </td>
+                )}
                 <td>{cas.name}</td>
                 <td>{cas.case.payoutStr}</td>
                 <td>{cas.case.winRateStr}</td>
