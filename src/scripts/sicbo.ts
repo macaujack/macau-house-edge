@@ -22,17 +22,17 @@ const pAnyTriple = new Fraction(1, 36);
 const totalOutcomes = 6 * 6 * 6;
 
 export const SICBO_RESULT: SicboResult = {
-  mainBet: new Case(new Fraction(2, 1), new Fraction(35, 72)),
+  mainBet: new Case(new Fraction(1, 1), new Fraction(35, 72)),
   single: [
-    new Case(new Fraction(2, 1), new Fraction(5 * 5 * 3, totalOutcomes)),
-    new Case(new Fraction(3, 1), new Fraction(5 * 3, totalOutcomes)),
-    new Case(new Fraction(4, 1), new Fraction(1, totalOutcomes)),
+    new Case(new Fraction(1, 1), new Fraction(5 * 5 * 3, totalOutcomes)),
+    new Case(new Fraction(2, 1), new Fraction(5 * 3, totalOutcomes)),
+    new Case(new Fraction(3, 1), new Fraction(1, totalOutcomes)),
   ],
   specifiedTriple: new Case(
-    new Fraction(151, 1),
+    new Fraction(150, 1),
     new Fraction(1, totalOutcomes),
   ),
-  anyTriple: new Case(new Fraction(25, 1), pAnyTriple),
+  anyTriple: new Case(new Fraction(24, 1), pAnyTriple),
   sum: [
     Case.fromPayout(50), // 4
     Case.fromPayout(18), // 5
@@ -42,18 +42,18 @@ export const SICBO_RESULT: SicboResult = {
     Case.fromPayout(6), // 9
     Case.fromPayout(6), // 10
   ],
-  specifiedAab: new Case(new Fraction(51, 1), new Fraction(3, totalOutcomes)),
-  specifiedAbc: new Case(new Fraction(31, 1), new Fraction(6, totalOutcomes)),
+  specifiedAab: new Case(new Fraction(50, 1), new Fraction(3, totalOutcomes)),
+  specifiedAbc: new Case(new Fraction(30, 1), new Fraction(6, totalOutcomes)),
   specifiedAb: new Case(
-    new Fraction(6, 1),
+    new Fraction(5, 1),
     new Fraction(4 * 6 + 3 * 2, totalOutcomes),
   ),
   specifiedDouble: new Case(
-    new Fraction(9, 1),
+    new Fraction(8, 1),
     new Fraction(5 * 3 + 1, totalOutcomes),
   ),
   threeOfSpecifiedAbcd: new Case(
-    new Fraction(8, 1),
+    new Fraction(7, 1),
     new Fraction(6 * 4, totalOutcomes),
   ),
 };
@@ -75,5 +75,5 @@ for (let i = 1; i <= 6; i++) {
 }
 
 for (let i = 0; i < 7; i++) {
-  SICBO_RESULT.sum[i].setWinRate(sumOutcomes[i], totalOutcomes);
+  SICBO_RESULT.sum[i].setP(sumOutcomes[i], totalOutcomes);
 }

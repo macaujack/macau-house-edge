@@ -179,11 +179,11 @@ const calcBaccaratResultItem = (decks: number): BaccaratResultItem => {
       tie: Case.fromPayout(0),
     },
     bankerTrad: {
-      banker: Case.fromFullPayout(20, 19),
+      banker: Case.fromPayout(19, 20),
       tie: Case.fromPayout(0),
     },
     bankerNoComm: {
-      six: Case.fromFullPayout(2, 1),
+      six: Case.fromPayout(1, 2),
       others: Case.fromPayout(1),
       tie: Case.fromPayout(0),
     },
@@ -208,7 +208,7 @@ const calcBaccaratResultItem = (decks: number): BaccaratResultItem => {
     },
   };
 
-  result.pair.setWinRate(4 * decks - 1, 52 * decks - 1);
+  result.pair.setP(4 * decks - 1, 52 * decks - 1);
 
   const totalCards = BigInt(52 * decks);
   const totalOutcomes =
@@ -284,43 +284,34 @@ const calcBaccaratResultItem = (decks: number): BaccaratResultItem => {
     );
   }
 
-  result.player.player.setWinRate(playerWinOutcomes, totalOutcomes);
-  result.player.tie.setWinRate(tieOutcomes, totalOutcomes);
-  result.bankerTrad.banker.setWinRate(bankerWinOutcomes, totalOutcomes);
-  result.bankerTrad.tie.setWinRate(tieOutcomes, totalOutcomes);
-  result.bankerNoComm.six.setWinRate(
+  result.player.player.setP(playerWinOutcomes, totalOutcomes);
+  result.player.tie.setP(tieOutcomes, totalOutcomes);
+  result.bankerTrad.banker.setP(bankerWinOutcomes, totalOutcomes);
+  result.bankerTrad.tie.setP(tieOutcomes, totalOutcomes);
+  result.bankerNoComm.six.setP(
     luckySix2Outcomes + luckySix3Outcomes,
     totalOutcomes,
   );
-  result.bankerNoComm.others.setWinRate(
+  result.bankerNoComm.others.setP(
     bankerWinOutcomes - luckySix2Outcomes - luckySix3Outcomes,
     totalOutcomes,
   );
-  result.bankerNoComm.tie.setWinRate(tieOutcomes, totalOutcomes);
-  result.tie.setWinRate(tieOutcomes, totalOutcomes);
+  result.bankerNoComm.tie.setP(tieOutcomes, totalOutcomes);
+  result.tie.setP(tieOutcomes, totalOutcomes);
 
-  result.luckySix2.setWinRate(luckySix2Outcomes, totalOutcomes);
-  result.luckySix3.setWinRate(luckySix3Outcomes, totalOutcomes);
-  result.luckySix.two.setWinRate(luckySix2Outcomes, totalOutcomes);
-  result.luckySix.three.setWinRate(luckySix3Outcomes, totalOutcomes);
+  result.luckySix2.setP(luckySix2Outcomes, totalOutcomes);
+  result.luckySix3.setP(luckySix3Outcomes, totalOutcomes);
+  result.luckySix.two.setP(luckySix2Outcomes, totalOutcomes);
+  result.luckySix.three.setP(luckySix3Outcomes, totalOutcomes);
 
-  result.luckySeven2.setWinRate(luckySeven2Outcomes, totalOutcomes);
-  result.luckySeven3.setWinRate(luckySeven3Outcomes, totalOutcomes);
-  result.luckySeven.two.setWinRate(luckySeven2Outcomes, totalOutcomes);
-  result.luckySeven.three.setWinRate(luckySeven3Outcomes, totalOutcomes);
+  result.luckySeven2.setP(luckySeven2Outcomes, totalOutcomes);
+  result.luckySeven3.setP(luckySeven3Outcomes, totalOutcomes);
+  result.luckySeven.two.setP(luckySeven2Outcomes, totalOutcomes);
+  result.luckySeven.three.setP(luckySeven3Outcomes, totalOutcomes);
 
-  result.superLuckySeven.four.setWinRate(
-    superLuckySeven4Outcomes,
-    totalOutcomes,
-  );
-  result.superLuckySeven.five.setWinRate(
-    superLuckySeven5Outcomes,
-    totalOutcomes,
-  );
-  result.superLuckySeven.six.setWinRate(
-    superLuckySeven6Outcomes,
-    totalOutcomes,
-  );
+  result.superLuckySeven.four.setP(superLuckySeven4Outcomes, totalOutcomes);
+  result.superLuckySeven.five.setP(superLuckySeven5Outcomes, totalOutcomes);
+  result.superLuckySeven.six.setP(superLuckySeven6Outcomes, totalOutcomes);
 
   return result;
 };

@@ -12,7 +12,7 @@ export const ROULETTE_RESULT: Record<number, Case> = {};
 
 for (const num of AVAILABLE_ROULETTE_NUMBERS) {
   ROULETTE_RESULT[num] = new Case(
-    new Fraction(~~(36 / num), 1),
+    new Fraction(~~(36 / num) - 1, 1),
     new Fraction(num, 37),
   );
 }

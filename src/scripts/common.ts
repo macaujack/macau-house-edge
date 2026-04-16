@@ -7,82 +7,81 @@ export type FixedArray<
 > = R["length"] extends N ? R : FixedArray<T, N, [T, ...R]>;
 
 const PRECISION = new Fraction(1, 100);
+const ONE = new Fraction(1, 1);
 
 export class Case {
-  /**
-   * Including the original bet, thus often > 1.
-   */
-  private _euroOdds: Fraction;
-  private _winRate: Fraction;
+  private _pnl: Fraction;
+  private _p: Fraction;
 
-  constructor(
-    euroOdds: Fraction = new Fraction(0),
-    winRate: Fraction = new Fraction(0),
-  ) {
-    this._euroOdds = euroOdds;
-    this._winRate = winRate;
+  constructor(pnl: Fraction = new Fraction(0), p: Fraction = new Fraction(0)) {
+    this._pnl = pnl;
+    this._p = p;
   }
 
-  static fromPayout(winShare: number): Case {
-    return new Case(new Fraction(winShare + 1, 1));
+  static fromPayout(winShare: number, stakeShare: number = 1): Case {
+    return new Case(new Fraction(winShare, stakeShare));
   }
 
-  static fromFullPayout(stakeShare: number, winShare: number): Case {
-    return new Case(new Fraction(stakeShare + winShare, stakeShare));
-  }
-
-  comp(rhs: Case): Case {
-    const newWinRate = this._winRate.add(rhs._winRate);
+  add(rhs: Case): Case {
+    const newP = this._p.add(rhs._p);
     const newEx = this.ex.add(rhs.ex);
-    const newEuroOdds = newEx.div(newWinRate);
-    return new Case(newEuroOdds, newWinRate);
+    const newPnl = newEx.div(newP);
+    return new Case(newPnl, newP);
   }
 
-  setWinRate(numerator: number | bigint, denominator: number | bigint) {
-    if (this._winRate.n !== 0n) {
+  /**
+   * Complete the case, i.e., the remaining probability is assumed to be pnl -1
+   */
+  complete(): Case {
+    if (this.completed) {
+      return this.clone();
+    }
+    const newEx = this.ex.sub(ONE.sub(this._p));
+    return new Case(newEx, ONE);
+  }
+
+  setP(numerator: number | bigint, denominator: number | bigint) {
+    if (this._p.n !== 0n) {
       throw new Error("winRate already set");
     }
-    this._winRate = new Fraction(numerator, denominator);
+    this._p = new Fraction(numerator, denominator);
   }
 
   clone(): Case {
-    return new Case(this._euroOdds.clone(), this._winRate.clone());
+    return new Case(this._pnl.clone(), this._p.clone());
   }
 
-  get euroOdds(): Fraction {
-    return this._euroOdds;
+  get pnl(): Fraction {
+    return this._pnl;
   }
 
-  get winRate(): Fraction {
-    return this._winRate;
+  get p(): Fraction {
+    return this._p;
   }
 
-  get payoutStr(): string {
-    const d = this._euroOdds.d;
-    const n = this._euroOdds.n - d;
-    if (d === 1n) {
-      return `1赔${n}`;
-    }
-    if (d <= 5n) {
-      return `${d}赔${n} (1赔${new Fraction(n, d).roundTo(PRECISION).toString(2)})`;
-    }
-    return `1赔${new Fraction(n, d).roundTo(PRECISION).toString(2)}`;
+  get pnlStr(): string {
+    const sign = this.pnl.s > 0 ? "+" : "";
+    return sign + this.pnl.roundTo(PRECISION).toString(2);
   }
 
-  get winRateStr(): string {
-    return `${this._winRate.mul(100).roundTo(PRECISION).toString(2)}%`;
+  get pStr(): string {
+    return `${this._p.mul(100).roundTo(PRECISION).toString(2)}%`;
   }
 
-  get exWinFrequencyStr(): string {
-    return this._winRate.inverse().roundTo(PRECISION).toString(2);
+  get exFrequencyStr(): string {
+    return this._p.inverse().roundTo(PRECISION).toString(2);
   }
 
   get ex(): Fraction {
-    return this._euroOdds.mul(this._winRate);
+    return this._pnl.mul(this._p);
   }
 
   get exPnlPerHundredStr(): string {
-    return this.ex.sub(1).mul(100).roundTo(PRECISION).toString(2);
+    return this.ex.mul(100).roundTo(PRECISION).toString(2);
+  }
+
+  get completed(): boolean {
+    return this._p.gte(ONE);
   }
 }
 

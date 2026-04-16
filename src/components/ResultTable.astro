@@ -1,5 +1,5 @@
 ---
-import type { ResultTableItem } from "../scripts/common";
+import { Case, type ResultTableItem } from "../scripts/common";
 
 interface Props {
   class?: string;
@@ -16,7 +16,7 @@ const { id, items, class: className } = Astro.props as Props;
       <tr>
         <th>赌注</th>
         <th>结果</th>
-        <th>赔率</th>
+        <th>损益</th>
         <th>胜率</th>
         <th>期望频率</th>
         <th><div class="w-12 whitespace-normal">百元期望亏损</div></th>
@@ -25,12 +25,39 @@ const { id, items, class: className } = Astro.props as Props;
     <tbody>
       {
         items.flatMap((item, itemIndex) => {
-          let summaryCase = item.cases[0].case;
-          for (let i = 1; i < item.cases.length; i++) {
-            summaryCase = summaryCase.comp(item.cases[i].case);
+          if (item.cases.length === 0) {
+            throw new Error("item.cases should not be empty");
           }
+
+          let summaryCase: Case | null = null;
+          let hasNegativePnl = false;
+          for (let i = 0; i < item.cases.length; i++) {
+            const cas = item.cases[i].case;
+            if (i === 0) {
+              summaryCase = cas;
+            } else {
+              summaryCase = summaryCase!.add(cas);
+            }
+
+            // If there's a case/outcome with negative PNL, we should not show
+            // the summary case
+            if (cas.pnl.s < 0) {
+              hasNegativePnl = true;
+            }
+          }
+
+          if (summaryCase === null) {
+            throw new Error("summaryCase should not be null");
+          }
+
+          if (hasNegativePnl && !summaryCase.completed) {
+            throw new Error(
+              "summaryCase should be completed when hasNegativePnl",
+            );
+          }
+
           const cases = [...item.cases];
-          if (item.cases.length > 1) {
+          if (item.cases.length > 1 && !hasNegativePnl) {
             cases.push({
               name: "合计",
               case: summaryCase,
@@ -49,12 +76,12 @@ const { id, items, class: className } = Astro.props as Props;
                   </td>
                 )}
                 <td>{cas.name}</td>
-                <td>{cas.case.payoutStr}</td>
-                <td>{cas.case.winRateStr}</td>
-                <td>{`每${cas.case.exWinFrequencyStr}局`}</td>
+                <td>{cas.case.pnlStr}</td>
+                <td>{cas.case.pStr}</td>
+                <td>{`每${cas.case.exFrequencyStr}局`}</td>
                 {cellPresent && (
                   <td rowspan={rowspan}>
-                    {summaryCase.exPnlPerHundredStr + "$"}
+                    {summaryCase.complete().exPnlPerHundredStr + "$"}
                   </td>
                 )}
               </tr>
