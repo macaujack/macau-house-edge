@@ -8,6 +8,7 @@ export type FixedArray<
 
 const PRECISION = new Fraction(1, 100);
 const ONE = new Fraction(1, 1);
+const ZERO = new Fraction(0, 1);
 
 export class Case {
   private _pnl: Fraction;
@@ -60,30 +61,40 @@ export class Case {
   }
 
   get pnlStr(): string {
-    const sign = this.pnl.s > 0 ? "+" : "";
-    return sign + this.pnl.roundTo(PRECISION).toString(2);
+    const sign = this.pnl.s > 0 && this.pnl.n > 0 ? "+" : "";
+    return sign + fracToStr(this.pnl);
   }
 
   get pStr(): string {
-    return `${this._p.mul(100).roundTo(PRECISION).toString(2)}%`;
+    return `${fracToStr(this._p.mul(100))}%`;
   }
 
   get exFrequencyStr(): string {
-    return this._p.inverse().roundTo(PRECISION).toString(2);
+    if (this._p.equals(ZERO)) {
+      return "∞";
+    }
+    return fracToStr(this._p.inverse());
   }
 
   get ex(): Fraction {
     return this._pnl.mul(this._p);
   }
 
-  get exPnlPerHundredStr(): string {
-    return this.ex.mul(100).roundTo(PRECISION).toString(2);
+  get pnlPerHundredStr(): string {
+    return fracToStr(this._pnl.mul(100));
   }
 
   get completed(): boolean {
-    return this._p.gte(ONE);
+    if (this._p.gt(ONE) || this._p.lt(ZERO)) {
+      throw new Error("p should be between 0 and 1");
+    }
+    return this._p.equals(ONE);
   }
 }
+
+export const fracToStr = (frac: Fraction): string => {
+  return frac.roundTo(PRECISION).toString(2);
+};
 
 export interface ResultTableItem {
   name: string;
@@ -94,3 +105,17 @@ export interface CaseItem {
   name: string;
   case: Case;
 }
+
+export const comb = (n: number, m: number): bigint => {
+  if (n < m) {
+    return 0n;
+  }
+  let res = 1n;
+  for (let i = 0; i < m; i++) {
+    res *= BigInt(n - i);
+  }
+  for (let i = 2; i <= m; i++) {
+    res /= BigInt(i);
+  }
+  return res;
+};

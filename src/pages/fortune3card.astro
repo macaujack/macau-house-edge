@@ -1,0 +1,129 @@
+---
+import Layout from "../layouts/Layout.astro";
+import type { CaseItem, ResultTableItem } from "../scripts/common";
+import ResultTable from "../components/ResultTable.astro";
+import {
+  FORTUNE3CARD_RESULT,
+  type Fortune3CardMainBetDetail,
+} from "../scripts/fortune3card";
+
+const mainBetDetailToCases = (
+  prefix: string,
+  detail: Fortune3CardMainBetDetail,
+): CaseItem[] => [
+  {
+    name: prefix + "，赢",
+    case: detail.win,
+  },
+  {
+    name: prefix + "，庄不合格",
+    case: detail.unqualified,
+  },
+  {
+    name: prefix + "，平",
+    case: detail.tie,
+  },
+  {
+    name: prefix + "，输",
+    case: detail.lose,
+  },
+];
+
+const resultTableItems: ResultTableItem[] = [
+  {
+    name: "核心投注",
+    cases: [
+      ...mainBetDetailToCases(
+        "同花顺",
+        FORTUNE3CARD_RESULT.mainBet.straightFlush,
+      ),
+      ...mainBetDetailToCases("三条", FORTUNE3CARD_RESULT.mainBet.threeOfAKind),
+      ...mainBetDetailToCases("顺子", FORTUNE3CARD_RESULT.mainBet.straight),
+      ...mainBetDetailToCases("同花或以下", FORTUNE3CARD_RESULT.mainBet.others),
+      {
+        name: "弃牌",
+        case: FORTUNE3CARD_RESULT.mainBet.fold,
+      },
+    ],
+  },
+  {
+    name: "对子或以上",
+    cases: [
+      {
+        name: "同花顺",
+        case: FORTUNE3CARD_RESULT.pairPlus.straightFlush,
+      },
+      {
+        name: "三条",
+        case: FORTUNE3CARD_RESULT.pairPlus.threeOfAKind,
+      },
+      {
+        name: "顺子",
+        case: FORTUNE3CARD_RESULT.pairPlus.straight,
+      },
+      {
+        name: "同花",
+        case: FORTUNE3CARD_RESULT.pairPlus.flush,
+      },
+      {
+        name: "对子",
+        case: FORTUNE3CARD_RESULT.pairPlus.pair,
+      },
+    ],
+  },
+  {
+    name: "六张牌奖金",
+    cases: [
+      {
+        name: "黄袍麒",
+        case: FORTUNE3CARD_RESULT.sixCards.royalFlush,
+      },
+      {
+        name: "同花顺",
+        case: FORTUNE3CARD_RESULT.sixCards.straightFlush,
+      },
+      {
+        name: "四条",
+        case: FORTUNE3CARD_RESULT.sixCards.fourOfAKind,
+      },
+      {
+        name: "葫芦",
+        case: FORTUNE3CARD_RESULT.sixCards.fullHouse,
+      },
+      {
+        name: "同花",
+        case: FORTUNE3CARD_RESULT.sixCards.flush,
+      },
+      {
+        name: "顺子",
+        case: FORTUNE3CARD_RESULT.sixCards.straight,
+      },
+      {
+        name: "三条",
+        case: FORTUNE3CARD_RESULT.sixCards.threeOfAKind,
+      },
+    ],
+  },
+];
+---
+
+<Layout title="富贵三宝（三卡扑克）">
+  <div class="w-full">
+    结论：最佳策略是不玩。如果一定要玩，只玩核心赌注，而且必须要依照最佳策略来选择加注或弃牌。（虽然叫最佳策略，但是该策略只能让你少亏钱，仍然是无法赚钱的）
+  </div>
+  <div class="w-full mt-4">
+    注：这个游戏的核心投注由原注和加注组成。 表格中，每百元期望亏损为真实的【<strong
+      >每百元押注</strong
+    >的期望亏损】，这个值可以用来与其他游戏作比较；而括号中的则为【<strong
+      >每百元原注</strong
+    >的期望亏损】，不可用来与其他游戏作比较，因为没意义。
+  </div>
+
+  <div class="divider"></div>
+
+  <ResultTable items={resultTableItems} />
+
+  <div class="w-full mt-8">
+    注：表格的核心赌注假定玩家按照最佳策略来选择加注或弃牌。
+  </div>
+</Layout>

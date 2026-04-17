@@ -1,5 +1,5 @@
 ---
-import { Case, type ResultTableItem } from "../scripts/common";
+import { Case, fracToStr, type ResultTableItem } from "../scripts/common";
 
 interface Props {
   class?: string;
@@ -30,7 +30,7 @@ const { id, items, class: className } = Astro.props as Props;
           }
 
           let summaryCase: Case | null = null;
-          let hasNegativePnl = false;
+          let negativeSummary: Case | null = null;
           for (let i = 0; i < item.cases.length; i++) {
             const cas = item.cases[i].case;
             if (i === 0) {
@@ -42,7 +42,17 @@ const { id, items, class: className } = Astro.props as Props;
             // If there's a case/outcome with negative PNL, we should not show
             // the summary case
             if (cas.pnl.s < 0) {
-              hasNegativePnl = true;
+              console.log("negative", cas.pnlStr, cas.pStr);
+              if (negativeSummary === null) {
+                negativeSummary = cas;
+              } else {
+                negativeSummary = negativeSummary.add(cas);
+              }
+              console.log(
+                "acc negative summary",
+                negativeSummary.pnlStr,
+                negativeSummary.pStr,
+              );
             }
           }
 
@@ -50,14 +60,16 @@ const { id, items, class: className } = Astro.props as Props;
             throw new Error("summaryCase should not be null");
           }
 
-          if (hasNegativePnl && !summaryCase.completed) {
+          console.log("summary case", summaryCase.pnlStr, summaryCase.pStr);
+
+          if (negativeSummary !== null && !summaryCase.completed) {
             throw new Error(
               "summaryCase should be completed when hasNegativePnl",
             );
           }
 
           const cases = [...item.cases];
-          if (item.cases.length > 1 && !hasNegativePnl) {
+          if (item.cases.length > 1 && negativeSummary === null) {
             cases.push({
               name: "合计",
               case: summaryCase,
@@ -76,12 +88,16 @@ const { id, items, class: className } = Astro.props as Props;
                   </td>
                 )}
                 <td>{cas.name}</td>
-                <td>{cas.case.pnlStr}</td>
+                <td class={cas.case.pnl.s < 0 ? "text-warning font-bold" : ""}>
+                  {cas.case.pnlStr}
+                </td>
                 <td>{cas.case.pStr}</td>
                 <td>{`每${cas.case.exFrequencyStr}局`}</td>
                 {cellPresent && (
                   <td rowspan={rowspan}>
-                    {summaryCase.complete().exPnlPerHundredStr + "$"}
+                    {negativeSummary === null
+                      ? summaryCase.complete().pnlPerHundredStr + "$"
+                      : `${fracToStr(summaryCase.pnl.mul(100).div(negativeSummary.pnl.neg()))}$ (${summaryCase.pnlPerHundredStr}$)`}
                   </td>
                 )}
               </tr>
