@@ -1,0 +1,87 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ResultTable from "../components/ResultTable.astro";
+import { CARIBBEAN_RESULT } from "../scripts/caribbean";
+import type { ResultTableItem } from "../scripts/common";
+
+const resultTableItems: ResultTableItem[] = [
+  {
+    name: "核心投注",
+    cases: [
+      {
+        name: "黄袍麒赢",
+        case: CARIBBEAN_RESULT.mainBet.royalFlush,
+      },
+      {
+        name: "同花顺赢",
+        case: CARIBBEAN_RESULT.mainBet.straightFlush,
+      },
+      {
+        name: "四条赢",
+        case: CARIBBEAN_RESULT.mainBet.fourOfAKind,
+      },
+      {
+        name: "葫芦赢",
+        case: CARIBBEAN_RESULT.mainBet.fullHouse,
+      },
+      {
+        name: "同花赢",
+        case: CARIBBEAN_RESULT.mainBet.flush,
+      },
+      {
+        name: "顺子赢",
+        case: CARIBBEAN_RESULT.mainBet.straight,
+      },
+      {
+        name: "三条赢",
+        case: CARIBBEAN_RESULT.mainBet.threeOfAKind,
+      },
+      {
+        name: "两对赢",
+        case: CARIBBEAN_RESULT.mainBet.twoPair,
+      },
+      {
+        name: "一对或高牌赢",
+        case: CARIBBEAN_RESULT.mainBet.others,
+      },
+      {
+        name: "庄不成局",
+        case: CARIBBEAN_RESULT.mainBet.unqualified,
+      },
+      {
+        name: "和",
+        case: CARIBBEAN_RESULT.mainBet.tie,
+      },
+      {
+        name: "弃牌",
+        case: CARIBBEAN_RESULT.mainBet.fold,
+      },
+      {
+        name: "输",
+        case: CARIBBEAN_RESULT.mainBet.lose,
+      },
+    ],
+  },
+];
+---
+
+<Layout title="联奖扑克（加勒比扑克）">
+  <div class="w-full">
+    结论：最佳策略是不玩。如果一定要玩，必须要依照最佳策略来选择加注或弃牌。（虽然叫最佳策略，但是该策略只能让你少亏钱，仍然是无法赚钱的）
+  </div>
+  <div class="w-full mt-4">
+    注：这个游戏的核心投注由原注和加注组成。 表格中，每百元期望亏损为真实的【<strong
+      >每百元押注</strong
+    >的期望亏损】，这个值可以用来与其他游戏作比较；而括号中的则为【<strong
+      >每百元原注</strong
+    >的期望亏损】，不可用来与其他游戏作比较，因为没意义。
+  </div>
+
+  <div class="divider"></div>
+
+  <ResultTable items={resultTableItems} />
+
+  <div class="w-full mt-8">
+    注：表格的核心赌注假定玩家按照最佳策略来选择加注或弃牌。
+  </div>
+</Layout>
