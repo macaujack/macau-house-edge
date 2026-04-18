@@ -1,0 +1,312 @@
+---
+import ResultTable from "../components/ResultTable.astro";
+import Layout from "../layouts/Layout.astro";
+import type { Case, ResultTableItem } from "../scripts/common";
+import {
+  CRAPS_ODDS_LIKE_KEYS,
+  CRAPS_RESULT,
+  type CrapsWinTie,
+} from "../scripts/craps";
+
+const EMOJI_BAD = "👿";
+const EMOJI_GOOD = "😇";
+
+const resultTableItemsMainBet: ResultTableItem[] = [
+  {
+    name: "Pass Line",
+    cases: [
+      {
+        name: "",
+        case: CRAPS_RESULT.passLine,
+      },
+    ],
+  },
+  {
+    name: "Don't Pass",
+    cases: [
+      {
+        name: "赢",
+        case: CRAPS_RESULT.dontPass.win,
+      },
+      {
+        name: "和",
+        case: CRAPS_RESULT.dontPass.tie,
+      },
+    ],
+  },
+];
+
+const resultTableItemsWithoutTie: ResultTableItem[] = [
+  ...resultTableItemsMainBet,
+];
+const resultTableItemsWithTie: ResultTableItem[] = [...resultTableItemsMainBet];
+const caseToItem = (cas: Case, caseName: string): ResultTableItem => ({
+  name: caseName,
+  cases: [
+    {
+      name: "",
+      case: cas,
+    },
+  ],
+});
+const winTieToItem = (
+  winTie: CrapsWinTie,
+  caseName: string,
+): ResultTableItem => ({
+  name: caseName,
+  cases: [
+    {
+      name: "赢",
+      case: winTie.win,
+    },
+    {
+      name: "平",
+      case: winTie.tie,
+    },
+  ],
+});
+
+const CRAPS_ODDS_LIKE_KEYS_FLAT = CRAPS_ODDS_LIKE_KEYS.flat();
+
+const nts = (num: number) => `${num}/${14 - num}`;
+
+const oddsLikeNames: Record<
+  (typeof CRAPS_ODDS_LIKE_KEYS_FLAT)[number],
+  (num: number) => string
+> = {
+  odds: (num) => `Odds ${nts(num)}`,
+  dontOdds: (num) => `Don't Odds ${nts(num)}`,
+  placeWinBets: (num) => `Place Win Bets ${nts(num)}`,
+  placeLoseBets: (num) => `Place Lose Bets ${nts(num)}`,
+  buyBetsPrePaid: (num) => `Buy Bets ${nts(num)} ${EMOJI_BAD}`,
+  layBetsPrePaid: (num) => `Lay Bets ${nts(num)} ${EMOJI_BAD}`,
+  buyBetsPostPaid: (num) => `Buy Bets ${nts(num)} ${EMOJI_GOOD}`,
+  layBetsPostPaid: (num) => `Lay Bets ${nts(num)} ${EMOJI_GOOD}`,
+};
+
+for (const key of CRAPS_ODDS_LIKE_KEYS_FLAT) {
+  for (let i = 0; i < 3; i++) {
+    resultTableItemsWithoutTie.push(
+      caseToItem(
+        CRAPS_RESULT.multiRoundsWithoutTie[key][i],
+        oddsLikeNames[key](i + 4),
+      ),
+    );
+    resultTableItemsWithTie.push(
+      winTieToItem(
+        CRAPS_RESULT.multiRoundsWithTie[key][i],
+        oddsLikeNames[key](i + 4),
+      ),
+    );
+  }
+}
+
+resultTableItemsWithoutTie.push(
+  caseToItem(CRAPS_RESULT.multiRoundsWithoutTie.hardWay4Or10, "Hard Way 4/10"),
+  caseToItem(CRAPS_RESULT.multiRoundsWithoutTie.hardWay6Or8, "Hard Way 6/8"),
+);
+
+resultTableItemsWithTie.push(
+  winTieToItem(CRAPS_RESULT.multiRoundsWithTie.hardWay4Or10, "Hard Way 4/10"),
+  winTieToItem(CRAPS_RESULT.multiRoundsWithTie.hardWay6Or8, "Hard Way 6/8"),
+);
+
+const resultTableItemsSingleRound: ResultTableItem[] = [
+  {
+    name: "Any Craps / C",
+    cases: [
+      {
+        name: "",
+        case: CRAPS_RESULT.anyCraps,
+      },
+    ],
+  },
+  {
+    name: "Eleven / 11 / E",
+    cases: [
+      {
+        name: "",
+        case: CRAPS_RESULT.p3,
+      },
+    ],
+  },
+  {
+    name: "Any 7",
+    cases: [
+      {
+        name: "",
+        case: CRAPS_RESULT.p7,
+      },
+    ],
+  },
+  {
+    name: "Ace-Deuce / 3",
+    cases: [
+      {
+        name: "",
+        case: CRAPS_RESULT.p3,
+      },
+    ],
+  },
+  {
+    name: "Aces / 2",
+    cases: [
+      {
+        name: "",
+        case: CRAPS_RESULT.p2,
+      },
+    ],
+  },
+  {
+    name: "Boxcars / 12",
+    cases: [
+      {
+        name: "",
+        case: CRAPS_RESULT.p2,
+      },
+    ],
+  },
+  {
+    name: "Horn",
+    cases: [
+      {
+        name: "2 或 12",
+        case: CRAPS_RESULT.horn.p2_12,
+      },
+      {
+        name: "3 或 11",
+        case: CRAPS_RESULT.horn.p3_11,
+      },
+    ],
+  },
+  {
+    name: "Big",
+    cases: [
+      {
+        name: "",
+        case: CRAPS_RESULT.bigOrSmall,
+      },
+    ],
+  },
+  {
+    name: "Small",
+    cases: [
+      {
+        name: "",
+        case: CRAPS_RESULT.bigOrSmall,
+      },
+    ],
+  },
+  {
+    name: "Field " + EMOJI_BAD,
+    cases: [
+      {
+        name: "3, 4, 9, 10, 11",
+        case: CRAPS_RESULT.field12Double.p3_4_9_10_11,
+      },
+      {
+        name: "2",
+        case: CRAPS_RESULT.field12Double.p2,
+      },
+      {
+        name: "12",
+        case: CRAPS_RESULT.field12Double.p12,
+      },
+    ],
+  },
+  {
+    name: "Field " + EMOJI_GOOD,
+    cases: [
+      {
+        name: "3, 4, 9, 10, 11",
+        case: CRAPS_RESULT.field12Triple.p3_4_9_10_11,
+      },
+      {
+        name: "2",
+        case: CRAPS_RESULT.field12Triple.p2,
+      },
+      {
+        name: "12",
+        case: CRAPS_RESULT.field12Triple.p12,
+      },
+    ],
+  },
+];
+---
+
+<Layout title="花旗骰">
+  <div class="w-full">
+    结论：最佳策略是不玩。如果一定要玩，只买 Don't Pass 或 Don't Come,
+    并且附加注 Don't Odds 或 Don't Come Odds 需要买到最大允许值来稀释庄家优势。
+  </div>
+  <div class="mt-4">
+    花旗骰虽然跟骰宝一样用骰子玩，但是它与骰宝最大的区别在于：花旗骰的大部分赌注是需要多次掷骰才能结算的（而骰宝的所有投注在掷骰一次后就结算了）。话虽如此，
+    除了最主要的四个投注（ Pass line, Don't Pass, Come, Don't Come
+    ），其他投注在没有结算前是可以随时取消的。因此，也可以把这些所谓多轮的投注看作和局概率非常大的单轮即出结果的投注。
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="w-full">
+    以下是需要多轮掷骰才出结果的投注。是否要将多轮掷骰结算的赌注视作和局概率非常大的单轮即出结果的投注？
+  </div>
+
+  <div class="flex items-center">
+    <div>多轮</div>
+    <input id="tie-toggle" type="checkbox" class="toggle m-4" />
+    <div>高概率和局的单轮</div>
+  </div>
+
+  <ResultTable
+    id="result-table-without-tie"
+    class="result-table-multi-rounds"
+    items={resultTableItemsWithoutTie}
+  />
+  <ResultTable
+    id="result-table-with-tie"
+    class="result-table-multi-rounds hidden"
+    items={resultTableItemsWithTie}
+  />
+
+  <div class="w-full mt-4">
+    注1：由于 Pass Line 和 Come 本质上相同， Don't Pass 和 Don't Come
+    本质上相同， Odds 和 Come Odds 本质上相同， Don't Odds 和 Don't Come Odds
+    本质上相同，因此表格里只展示各其中一个。
+  </div>
+  <div class="w-full mt-4">
+    注2：不同赌场对 Buy Bets 和 Lay Bets
+    收佣金的时机不同，有的赌场要求下注前就收佣金（庄家优势更大），有的在玩家胜利时才收（对玩家更友好），表格里用了两个表情来区分。还需要注意，同一个赌桌甚至有可能对不同的点数采取不同的收佣金时机。
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="w-full">以下是单轮即出结果的投注。</div>
+
+  <ResultTable items={resultTableItemsSingleRound} />
+
+  <div class="w-full mt-4">
+    注：对于 Field 投注，在结果是 12 点时，有的赌场会 1 赔 2
+    （庄家优势更大），有的会 1 赔 3 （对玩家更友好），表格里用了两个表情来区分。
+  </div>
+</Layout>
+
+<script>
+  const resultTableWithoutTieElement = document.getElementById(
+    "result-table-without-tie",
+  );
+  const resultTableWithTieElement = document.getElementById(
+    "result-table-with-tie",
+  );
+  const resultTableElements = [
+    resultTableWithoutTieElement!,
+    resultTableWithTieElement!,
+  ];
+
+  const tieToggle = document.getElementById("tie-toggle") as HTMLInputElement;
+  tieToggle.addEventListener("change", (event) => {
+    const target = event.target as HTMLInputElement;
+    const newActiveIndex = target.checked ? 1 : 0;
+    resultTableElements[newActiveIndex].classList.remove("hidden");
+    resultTableElements[newActiveIndex ^ 1].classList.add("hidden");
+  });
+</script>

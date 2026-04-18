@@ -1,4 +1,5 @@
 ---
+import Fraction from "fraction.js";
 import { Case, fracToStr, type ResultTableItem } from "../scripts/common";
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 }
 
 const { id, items, class: className } = Astro.props as Props;
+const ZERO = new Fraction(0, 1);
 ---
 
 <div id={id} class:list={["result-table overflow-x-auto", className]}>
@@ -42,25 +44,17 @@ const { id, items, class: className } = Astro.props as Props;
             // If there's a case/outcome with negative PNL, we should not show
             // the summary case
             if (cas.pnl.s < 0) {
-              console.log("negative", cas.pnlStr, cas.pStr);
               if (negativeSummary === null) {
                 negativeSummary = cas;
               } else {
                 negativeSummary = negativeSummary.add(cas);
               }
-              console.log(
-                "acc negative summary",
-                negativeSummary.pnlStr,
-                negativeSummary.pStr,
-              );
             }
           }
 
           if (summaryCase === null) {
             throw new Error("summaryCase should not be null");
           }
-
-          console.log("summary case", summaryCase.pnlStr, summaryCase.pStr);
 
           if (negativeSummary !== null && !summaryCase.completed) {
             throw new Error(
@@ -75,6 +69,26 @@ const { id, items, class: className } = Astro.props as Props;
               case: summaryCase,
             });
           }
+
+          const completedSummary = summaryCase.complete();
+          const perHundredPnlClass = completedSummary.pnl.gte(ZERO)
+            ? "text-success font-bold"
+            : "";
+
+          const pnlToStr = (pnl: Fraction): string => {
+            if (pnl.lte(ZERO)) {
+              return fracToStr(pnl);
+            }
+            if (pnl.d === 1n) {
+              return `1赔${pnl.n}`;
+            }
+            if (pnl.d < 51n) {
+              return `${pnl.d}赔${pnl.n}（1赔${fracToStr(pnl)}）`;
+            }
+
+            return `1赔${fracToStr(pnl)}`;
+          };
+
           const bgClass = itemIndex % 2 === 0 ? "bg-base-200" : "bg-base-100";
           return cases.map((cas, caseIndex) => {
             const rowspan =
@@ -88,15 +102,19 @@ const { id, items, class: className } = Astro.props as Props;
                   </td>
                 )}
                 <td>{cas.name}</td>
-                <td class={cas.case.pnl.s < 0 ? "text-warning font-bold" : ""}>
-                  {cas.case.pnlStr}
+                <td
+                  class={cas.case.pnl.lt(ZERO) ? "text-warning font-bold" : ""}
+                >
+                  {negativeSummary === null
+                    ? pnlToStr(cas.case.pnl)
+                    : cas.case.pnlStr}
                 </td>
                 <td>{cas.case.pStr}</td>
                 <td>{`每${cas.case.exFrequencyStr}局`}</td>
                 {cellPresent && (
-                  <td rowspan={rowspan}>
+                  <td class={perHundredPnlClass} rowspan={rowspan}>
                     {negativeSummary === null
-                      ? summaryCase.complete().pnlPerHundredStr + "$"
+                      ? completedSummary.pnlPerHundredStr + "$"
                       : `${fracToStr(summaryCase.pnl.mul(100).div(negativeSummary.pnl.neg()))}$ (${summaryCase.pnlPerHundredStr}$)`}
                   </td>
                 )}
