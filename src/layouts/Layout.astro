@@ -4,10 +4,10 @@ import Toc from "../components/Toc.astro";
 
 interface Props {
   class?: string;
-  title?: string;
+  h1?: string;
 }
 
-const { class: className, title } = Astro.props as Props;
+const { class: className, h1 } = Astro.props as Props;
 ---
 
 <!doctype html>
@@ -27,7 +27,7 @@ const { class: className, title } = Astro.props as Props;
     ]}
   >
     <Toc />
-    <div class="mt-6 mb-4 text-3xl text-center">{title}</div>
+    <h1 class="mt-6 mb-4 text-3xl text-center">{h1}</h1>
     <slot />
   </body>
 </html>

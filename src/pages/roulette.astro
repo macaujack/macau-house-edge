@@ -31,16 +31,16 @@ const resultTableItems: ResultTableItem[] = AVAILABLE_ROULETTE_NUMBERS.map(
 );
 ---
 
-<Layout title="轮盘">
-  <div class="w-full">
+<Layout h1="轮盘">
+  <p class="w-full">
     结论：最佳策略是不玩。如果一定要玩，每种投注的期望亏损是相同的，因此看个人风格，越喜欢以小搏大，就可以投赔率越高的注。
-  </div>
+  </p>
 
   <div class="divider"></div>
 
   <ResultTable items={resultTableItems} />
 
-  <div class="w-full mt-8">
+  <p class="w-full mt-8">
     注：表格反映的是只有一个 0 号的轮盘游戏。澳门所有的轮盘都是只有一个 0 号。
-  </div>
+  </p>
 </Layout>

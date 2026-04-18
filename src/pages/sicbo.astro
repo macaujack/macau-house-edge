@@ -111,23 +111,23 @@ const resultTableItems: ResultTableItem[] = [
 ];
 ---
 
-<Layout title="骰宝">
-  <div class="w-full">
+<Layout h1="骰宝">
+  <p class="w-full">
     结论：最佳策略是不玩。如果一定要玩，只买大、小、单、双。其他边注真的无异于送钱。
-  </div>
-  <div class="w-full mt-4">
+  </p>
+  <p class="w-full mt-4">
     小提示：骰宝出围的概率是 1/36, 而轮盘出 0 的概率为 1/37,
     明显比骰宝小，因此非要玩规则简单的一赔一运气游戏的话，不如去玩轮盘。
-  </div>
+  </p>
 
   <div class="divider"></div>
 
   <ResultTable items={resultTableItems} />
 
-  <div class="w-full mt-8">
+  <p class="w-full mt-8">
     注：很多投注方式需要玩家选择一个、两个、三个或四个点数，然后与开奖结果比较。字母
     A, B, C, D
     用来表示玩家选定的点数，字母相同则为同一点数，字母不同则为不同点数。字母 X
     用来表示非玩家选定的点数，判断是否中奖时无需考虑 X.
-  </div>
+  </p>
 </Layout>

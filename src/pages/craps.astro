@@ -234,22 +234,22 @@ const resultTableItemsSingleRound: ResultTableItem[] = [
 ];
 ---
 
-<Layout title="花旗骰">
-  <div class="w-full">
+<Layout h1="花旗骰">
+  <p class="w-full">
     结论：最佳策略是不玩。如果一定要玩，只买 Don't Pass 或 Don't Come,
     并且附加注 Don't Odds 或 Don't Come Odds 需要买到最大允许值来稀释庄家优势。
-  </div>
-  <div class="mt-4">
+  </p>
+  <p class="mt-4">
     花旗骰虽然跟骰宝一样用骰子玩，但是它与骰宝最大的区别在于：花旗骰的大部分赌注是需要多次掷骰才能结算的（而骰宝的所有投注在掷骰一次后就结算了）。话虽如此，
     除了最主要的四个投注（ Pass line, Don't Pass, Come, Don't Come
     ），其他投注在没有结算前是可以随时取消的。因此，也可以把这些所谓多轮的投注看作和局概率非常大的单轮即出结果的投注。
-  </div>
+  </p>
 
   <div class="divider"></div>
 
-  <div class="w-full">
+  <p class="w-full">
     以下是需要多轮掷骰才出结果的投注。是否要将多轮掷骰结算的赌注视作和局概率非常大的单轮即出结果的投注？
-  </div>
+  </p>
 
   <div class="flex items-center">
     <div>多轮</div>
@@ -268,28 +268,26 @@ const resultTableItemsSingleRound: ResultTableItem[] = [
     items={resultTableItemsWithTie}
   />
 
-  <div class="w-full mt-4">
+  <p class="w-full mt-4">
     注1：由于 Pass Line 和 Come 本质上相同， Don't Pass 和 Don't Come
     本质上相同， Odds 和 Come Odds 本质上相同， Don't Odds 和 Don't Come Odds
     本质上相同，因此表格里只展示各其中一个。
-  </div>
-  <div class="w-full mt-4">
+  </p>
+  <p class="w-full mt-4">
     注2：不同赌场对 Buy Bets 和 Lay Bets
     收佣金的时机不同，有的赌场要求下注前就收佣金（庄家优势更大），有的在玩家胜利时才收（对玩家更友好），表格里用了两个表情来区分。还需要注意，同一个赌桌甚至有可能对不同的点数采取不同的收佣金时机。
-  </div>
+  </p>
 
   <div class="divider"></div>
 
-  <div class="w-full">
-    以下是单轮即出结果的投注。庄家优势都挺垃圾的，不值得玩。
-  </div>
+  <p class="w-full">以下是单轮即出结果的投注。庄家优势都挺垃圾的，不值得玩。</p>
 
   <ResultTable items={resultTableItemsSingleRound} />
 
-  <div class="w-full mt-4">
+  <p class="w-full mt-4">
     注：对于 Field 投注，在结果是 12 点时，有的赌场会 1 赔 2
     （庄家优势更大），有的会 1 赔 3 （对玩家更友好），表格里用了两个表情来区分。
-  </div>
+  </p>
 </Layout>
 
 <script>

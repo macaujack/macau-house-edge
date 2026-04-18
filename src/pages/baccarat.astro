@@ -180,10 +180,10 @@ for (const [decks, result] of Object.entries(BACCARAT_RESULTS)) {
 }
 ---
 
-<Layout title="百家乐">
-  <div>
+<Layout h1="百家乐">
+  <p>
     结论：最佳策略是不玩。如果一定要玩，免佣百家乐就买闲赢，传统百家乐就买庄赢。所有其他边注都无异于送钱，不要试图找幸运六、幸运七的所谓“规律”。
-  </div>
+  </p>
 
   <div class="divider"></div>
 
@@ -215,13 +215,13 @@ for (const [decks, result] of Object.entries(BACCARAT_RESULTS)) {
     })
   }
 
-  <div class="w-full mt-8">
+  <p class="w-full mt-8">
     注1：计算结果反映的是开局的情况。在澳门，百家乐是不需要每轮游戏后都把牌放回洗牌机的，所以随着游戏进行，抽到每个点数的牌的概率都在动态改变，也就是每局游戏不是独立的。但是经过大量模拟，没有任何情况下会出现期望为正的投注，因此不需要算牌，反正都是亏。
-  </div>
-  <div class="w-full mt-4">
+  </p>
+  <p class="w-full mt-4">
     注2：游戏的核心赌注（即庄赢、闲赢）的合计胜率和合计赔率是考虑平局的情况的，因此合计胜率大于
     50%，而合计赔率小于 1，这样子算出来的期望亏损才是准确的。
-  </div>
+  </p>
 </Layout>
 
 <script>
