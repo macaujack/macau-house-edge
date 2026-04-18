@@ -1,0 +1,68 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { FAN_TAN_RESULT } from "../scripts/fantan";
+import type { ResultTableItem } from "../scripts/common";
+import ResultTable from "../components/ResultTable.astro";
+
+const resultTableItems: ResultTableItem[] = [
+  {
+    name: "番",
+    cases: [
+      {
+        name: "",
+        case: FAN_TAN_RESULT.fan,
+      },
+    ],
+  },
+  {
+    name: "稔",
+    cases: [
+      {
+        name: "赢",
+        case: FAN_TAN_RESULT.nim.win,
+      },
+      {
+        name: "和",
+        case: FAN_TAN_RESULT.nim.tie,
+      },
+    ],
+  },
+  {
+    name: "角",
+    cases: [
+      {
+        name: "",
+        case: FAN_TAN_RESULT.kwok,
+      },
+    ],
+  },
+  {
+    name: "丫摊",
+    cases: [
+      {
+        name: "赢",
+        case: FAN_TAN_RESULT.nga.win,
+      },
+      {
+        name: "和",
+        case: FAN_TAN_RESULT.nga.tie,
+      },
+    ],
+  },
+  {
+    name: "三红",
+    cases: [
+      {
+        name: "",
+        case: FAN_TAN_RESULT.ssh,
+      },
+    ],
+  },
+];
+---
+
+<Layout title="番摊">
+  <div class="w-full">结论：最佳策略是不玩。如果一定要玩，只买三红和丫摊。</div>
+
+  <ResultTable items={resultTableItems} />
+</Layout>
