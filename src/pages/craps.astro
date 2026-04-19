@@ -245,7 +245,7 @@ const resultTableItemsSingleRound: ResultTableItem[] = [
   </p>
   <p class="mt-4">
     花旗骰虽然跟骰宝一样用骰子玩，但是它与骰宝最大的区别在于：花旗骰的大部分赌注是需要多次掷骰才能结算的（而骰宝的所有投注在掷骰一次后就结算了）。话虽如此，
-    除了最主要的四个投注（ Pass line, Don't Pass, Come, Don't Come
+    除了最主要的四个投注（ Pass Line, Don't Pass, Come, Don't Come
     ），其他投注在没有结算前是可以随时取消的。因此，也可以把这些所谓多轮的投注看作和局概率非常大的单轮即出结果的投注。
   </p>
 
@@ -257,7 +257,9 @@ const resultTableItemsSingleRound: ResultTableItem[] = [
 
   <div class="flex items-center">
     <div>多轮</div>
-    <input id="tie-toggle" type="checkbox" class="toggle toggle-xl m-4" />
+    <label class="toggle toggle-xl text-base-content m-4">
+      <input id="tie-toggle" type="checkbox" />
+    </label>
     <div>高概率和局的单轮</div>
   </div>
 

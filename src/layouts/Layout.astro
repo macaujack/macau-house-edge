@@ -4,14 +4,14 @@ import Toc from "../components/Toc.astro";
 
 interface Props {
   class?: string;
-  h1: string;
+  h1: string | null;
   titleSuffixOverride?: string;
   description: string;
 
   /**
    * String in YYYY-MM-DD format
    */
-  lastUpdated: string;
+  lastUpdated: string | null;
 }
 
 const {
@@ -30,16 +30,18 @@ const title =
   (titleSuffix === "" ? "" : ` - ${titleSuffix}`) +
   " | 博彩游戏胜率表";
 
-if (!/^\d{4}-\d{2}-\d{2}$/.test(lastUpdated)) {
-  throw new Error(`Invalid date: ${lastUpdated}`);
-}
-const lastUpdatedParts = lastUpdated.split("-");
-const lastUpdatedDate = new Date(
-  Number(lastUpdatedParts[0]),
-  Number(lastUpdatedParts[1]) - 1,
-  Number(lastUpdatedParts[2]),
-);
-const lastUpdatedStr = `${lastUpdatedDate.getFullYear()}年${lastUpdatedDate.getMonth() + 1}月${lastUpdatedDate.getDate()}日`;
+const calcLastUpdatedStr = (lastUpdated: string): string => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lastUpdated)) {
+    throw new Error(`Invalid date: ${lastUpdated}`);
+  }
+  const lastUpdatedParts = lastUpdated.split("-");
+  const lastUpdatedDate = new Date(
+    Number(lastUpdatedParts[0]),
+    Number(lastUpdatedParts[1]) - 1,
+    Number(lastUpdatedParts[2]),
+  );
+  return `${lastUpdatedDate.getFullYear()}年${lastUpdatedDate.getMonth() + 1}月${lastUpdatedDate.getDate()}日`;
+};
 ---
 
 <!doctype html>
@@ -62,8 +64,12 @@ const lastUpdatedStr = `${lastUpdatedDate.getFullYear()}年${lastUpdatedDate.get
     ]}
   >
     <Toc />
-    <h1 class="mt-6 mb-4 text-3xl text-center">{h1}</h1>
-    <p class="w-full mb-4">上次更新：{lastUpdatedStr}</p>
+    {h1 !== null && <h1 class="mt-6 mb-4 text-3xl text-center">{h1}</h1>}
+    {
+      lastUpdated !== null && (
+        <p class="w-full mb-4">上次更新：{calcLastUpdatedStr(lastUpdated)}</p>
+      )
+    }
     <slot />
   </body>
 </html>
