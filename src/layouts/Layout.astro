@@ -7,6 +7,11 @@ interface Props {
   h1: string;
   titleSuffixOverride?: string;
   description: string;
+
+  /**
+   * String in YYYY-MM-DD format
+   */
+  lastUpdated: string;
 }
 
 const {
@@ -14,12 +19,24 @@ const {
   h1,
   titleSuffixOverride,
   description,
+  lastUpdated,
 } = Astro.props as Props;
 
 const titleSuffix =
   typeof titleSuffixOverride === "undefined" ? h1 : titleSuffixOverride;
 
 const title = "澳门胜率" + (titleSuffix === "" ? "" : ` - ${titleSuffix}`);
+
+if (!/^\d{4}-\d{2}-\d{2}$/.test(lastUpdated)) {
+  throw new Error(`Invalid date: ${lastUpdated}`);
+}
+const lastUpdatedParts = lastUpdated.split("-");
+const lastUpdatedDate = new Date(
+  Number(lastUpdatedParts[0]),
+  Number(lastUpdatedParts[1]) - 1,
+  Number(lastUpdatedParts[2]),
+);
+const lastUpdatedStr = `${lastUpdatedDate.getFullYear()}年${lastUpdatedDate.getMonth() + 1}月${lastUpdatedDate.getDate()}日`;
 ---
 
 <!doctype html>
@@ -41,6 +58,7 @@ const title = "澳门胜率" + (titleSuffix === "" ? "" : ` - ${titleSuffix}`);
   >
     <Toc />
     <h1 class="mt-6 mb-4 text-3xl text-center">{h1}</h1>
+    <p class="w-full mb-4">上次更新：{lastUpdatedStr}</p>
     <slot />
   </body>
 </html>
