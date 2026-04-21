@@ -1,18 +1,265 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import type { CaseItem, ResultTableItem } from "../scripts/common";
+import ResultTable from "../components/ResultTable.astro";
+import { BACCARAT_RESULTS } from "../scripts/baccarat";
+import { SICBO_RESULT } from "../scripts/sicbo";
+import { ROULETTE_RESULT } from "../scripts/roulette";
+import {
+  FORTUNE3CARD_RESULT,
+  type Fortune3CardMainBetDetail,
+} from "../scripts/fortune3card";
+import { CARIBBEAN_RESULT } from "../scripts/caribbean";
+import { CRAPS_RESULT } from "../scripts/craps";
+import { FAN_TAN_RESULT } from "../scripts/fantan";
+
+const baccaratResult = BACCARAT_RESULTS[8];
 
 const introParagraphClass = "m-2 w-full";
+
+const fortune3CardMainBetDetailToCases = (
+  prefix: string,
+  detail: Fortune3CardMainBetDetail,
+): CaseItem[] => [
+  {
+    name: prefix + "，赢",
+    case: detail.win,
+  },
+  {
+    name: prefix + "，庄不成局",
+    case: detail.unqualified,
+  },
+  {
+    name: prefix + "，平",
+    case: detail.tie,
+  },
+  {
+    name: prefix + "，输",
+    case: detail.lose,
+  },
+];
+
+const resultTableItems: ResultTableItem[] = [
+  {
+    name: "百家乐闲",
+    cases: [
+      {
+        name: "闲赢",
+        case: baccaratResult.player.player,
+      },
+      {
+        name: "和",
+        case: baccaratResult.player.tie,
+      },
+    ],
+  },
+  {
+    name: "百家乐庄（免佣）",
+    cases: [
+      {
+        name: "庄非6点赢",
+        case: baccaratResult.bankerNoComm.others,
+      },
+      {
+        name: "庄6点赢",
+        case: baccaratResult.bankerNoComm.six,
+      },
+      {
+        name: "和",
+        case: baccaratResult.bankerNoComm.tie,
+      },
+    ],
+  },
+  {
+    name: "百家乐庄（传统）",
+    cases: [
+      {
+        name: "庄赢",
+        case: baccaratResult.bankerTrad.banker,
+      },
+      {
+        name: "和",
+        case: baccaratResult.bankerTrad.tie,
+      },
+    ],
+  },
+  {
+    name: "骰宝大小单双",
+    cases: [
+      {
+        name: "",
+        case: SICBO_RESULT.mainBet,
+      },
+    ],
+  },
+  {
+    name: "轮盘1个号码",
+    cases: [
+      {
+        name: "",
+        case: ROULETTE_RESULT[1],
+      },
+    ],
+  },
+  {
+    name: "轮盘12个号码",
+    cases: [
+      {
+        name: "",
+        case: ROULETTE_RESULT[12],
+      },
+    ],
+  },
+  {
+    name: "轮盘18个号码",
+    cases: [
+      {
+        name: "",
+        case: ROULETTE_RESULT[18],
+      },
+    ],
+  },
+  {
+    name: "花旗骰 Pass Line",
+    cases: [
+      {
+        name: "",
+        case: CRAPS_RESULT.passLine,
+      },
+    ],
+  },
+  {
+    name: "花旗骰 Don't Pass",
+    cases: [
+      {
+        name: "赢",
+        case: CRAPS_RESULT.dontPass.win,
+      },
+      {
+        name: "和",
+        case: CRAPS_RESULT.dontPass.tie,
+      },
+    ],
+  },
+  {
+    name: "番摊 丫摊",
+    cases: [
+      {
+        name: "赢",
+        case: FAN_TAN_RESULT.nga.win,
+      },
+      {
+        name: "和",
+        case: FAN_TAN_RESULT.nga.tie,
+      },
+    ],
+  },
+  {
+    name: "番摊 三红",
+    cases: [
+      {
+        name: "",
+        case: FAN_TAN_RESULT.ssh,
+      },
+    ],
+  },
+  {
+    name: "富贵三宝",
+    cases: [
+      ...fortune3CardMainBetDetailToCases(
+        "同花顺",
+        FORTUNE3CARD_RESULT.mainBet.straightFlush,
+      ),
+      ...fortune3CardMainBetDetailToCases(
+        "三条",
+        FORTUNE3CARD_RESULT.mainBet.threeOfAKind,
+      ),
+      ...fortune3CardMainBetDetailToCases(
+        "顺子",
+        FORTUNE3CARD_RESULT.mainBet.straight,
+      ),
+      ...fortune3CardMainBetDetailToCases(
+        "同花或以下",
+        FORTUNE3CARD_RESULT.mainBet.others,
+      ),
+      {
+        name: "弃牌",
+        case: FORTUNE3CARD_RESULT.mainBet.fold,
+      },
+    ],
+  },
+  {
+    name: "联奖扑克",
+    cases: [
+      {
+        name: "黄袍麒赢",
+        case: CARIBBEAN_RESULT.mainBet.royalFlush,
+      },
+      {
+        name: "同花顺赢",
+        case: CARIBBEAN_RESULT.mainBet.straightFlush,
+      },
+      {
+        name: "四条赢",
+        case: CARIBBEAN_RESULT.mainBet.fourOfAKind,
+      },
+      {
+        name: "葫芦赢",
+        case: CARIBBEAN_RESULT.mainBet.fullHouse,
+      },
+      {
+        name: "同花赢",
+        case: CARIBBEAN_RESULT.mainBet.flush,
+      },
+      {
+        name: "顺子赢",
+        case: CARIBBEAN_RESULT.mainBet.straight,
+      },
+      {
+        name: "三条赢",
+        case: CARIBBEAN_RESULT.mainBet.threeOfAKind,
+      },
+      {
+        name: "两对赢",
+        case: CARIBBEAN_RESULT.mainBet.twoPair,
+      },
+      {
+        name: "一对或高牌赢",
+        case: CARIBBEAN_RESULT.mainBet.others,
+      },
+      {
+        name: "庄不成局",
+        case: CARIBBEAN_RESULT.mainBet.unqualified,
+      },
+      {
+        name: "和",
+        case: CARIBBEAN_RESULT.mainBet.tie,
+      },
+      {
+        name: "弃牌",
+        case: CARIBBEAN_RESULT.mainBet.fold,
+      },
+      {
+        name: "输",
+        case: CARIBBEAN_RESULT.mainBet.lose,
+      },
+    ],
+  },
+];
 ---
 
 <Layout
   h1="不赌为赢，长赌必输"
   titleSuffixOverride=""
   description="本网站列举了澳门常见的博彩游戏的赔率、胜率、期望亏损、返水率、庄家优势信息，玩家可以参考这些信息，来做好心理预期，并合理安排游玩计划。"
-  lastUpdated="2026-04-19"
+  lastUpdated="2026-04-21"
 >
   <p class={introParagraphClass}>
     本站列举了澳门常见的博彩游戏的赔率、胜率、期望亏损、返水率、庄家优势信息。
   </p>
+
+  <ResultTable class="mb-2" items={resultTableItems} />
+
   <p class={introParagraphClass}>
     从数学期望的角度，<strong
       >澳门的任何博彩游戏的任何投注方式的期望都为负值</strong
